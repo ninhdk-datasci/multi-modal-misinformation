@@ -1,0 +1,38 @@
+seed: 42 
+
+data: 
+  train_manifest: data/manifests/train_clean.parquet
+  val_manifest: data/manifests/val_clean.parquet 
+  test_manifest: data/manifests/test_clean.parquet
+  img_root: null 
+  text_col: title 
+  label_col: 2_way_label  
+  max_length: 77 
+  max_train_samples: null
+  max_val_samples: null 
+
+model: 
+  name: clip_interaction 
+  backbone: openai/clip-vit-base-patch32 
+  num_classes: 2 
+  hidden_dim: 512 
+  dropout: 0.3 
+  use_cosine_sim: true 
+
+training: 
+  output_dir: artifacts/exp1_clip_interaction 
+  batch_size: 64 
+  grad_accum_steps: 2 
+  num_workers: 4 
+  stage1_epochs: 50
+  stage2_epochs: 100
+  lr_stage1: 1.0e-3 
+  lr_backbone: 1.0e-5 
+  lr_head: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  label_smoothing: 0.05 
+  use_class_weights: true 
+  amp: true 
+  max_grad_norm: 1.0 
+  patience: 2 

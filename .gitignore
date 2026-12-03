@@ -1,0 +1,19 @@
+/data/
+artifacts/
+*.pt
+*.pth
+*.onnx
+*.parquet
+*.tsv
+
+# Papers / PDFs
+*.pdf
+
+# Python / Jupyter / Env
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+mlruns/
+
