@@ -36,3 +36,11 @@ training:
   amp: true 
   max_grad_norm: 1.0 
   patience: 4 
+
+mlfow: 
+  enable: true 
+  experiment_name: fakeddit-2way 
+  run_name: exp1_clip_b32_interaction
+  tracking_uri: sqlite:///artifacts/mlflow.db 
+  artifact_location: ./artifacts/mlruns
+  log_checkpoint: false 

@@ -1,7 +1,8 @@
 import argparse
 import json
 from pathlib import Path
-
+import os 
+import mlflow 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -66,7 +67,14 @@ def main() -> None:
     out_dir = Path(args.checkpoint).parent
     with open(out_dir / "test_metrics.json", "w") as f:
         json.dump({"metrics": metrics, "confusion_matrix": cm.tolist()}, f, indent=2)
-
+    run_id = ckpt.get("mlflow_run_id") 
+    mcfg_mlflow = cfg.get("mlflow", {}) 
+    if mcfg_mlflow.get("enabled", False) and run_id is not None:
+        uri = os.getenv("MLFLOW_TRACKING_URI") or mcfg_mlflow.get("tracking_uri", "sqlite:///artifacts/mlflow.db")
+        mlflow.set_tracking_uri(uri)
+        with mlflow.start_run(run_id=run_id):
+            mlflow.log_metrics({f"test_{k}": v for k, v in metrics.items()})
+            mlflow.log_artifact(str(out_dir / "test_metrics.json"))
 
 if __name__ == "__main__":
     main()

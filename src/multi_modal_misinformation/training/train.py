@@ -15,7 +15,8 @@ from multi_modal_misinformation.training.trainer import (
     seed_everything 
 )
 from multi_modal_misinformation.utils import get_args 
-
+import mlflow 
+from multi_modal_misinformation.training.mlflow_utils import init_mlflow 
 
 def load_config(args: argparse.Namespace) -> dict[str, Any]: 
     with open(args.config) as f: 
@@ -104,8 +105,16 @@ def main() -> None:
     with open(out_dir / "resolved_config.yaml", "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
     resume_path = args.resume or (out_dir / "last_checkpoint.pt" if (out_dir / "last_checkpoint.pt").exists() else None)
-    Trainer(model, train_loader, val_loader, criterion, cfg).fit(resume_path=resume_path)
-
+    resume_run_id = None 
+    if resume_path is not None and Path(resume_path).exists(): 
+        ckpt_meta = torch.load(resume_path, map_location="cpu", weights_only=False) 
+        resume_run_id = ckpt_meta.get("mlflow_run_id") 
+    run_id = init_mlflow(cfg, resume_run_id=resume_run_id)
+    try: 
+        Trainer(model, train_loader, val_loader, criterion, cfg).fit(resume_path=resume_path)
+    finally:
+        if run_id is not None: 
+            mlflow.end_run() 
 
 if __name__ == "__main__":
     main()

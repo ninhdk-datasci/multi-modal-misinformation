@@ -9,6 +9,7 @@ from tqdm import tqdm
 from transformers import get_cosine_schedule_with_warmup
 from multi_modal_misinformation.evaluation.metrics import compute_metrics, format_report 
 from pathlib import Path
+import mlflow 
 def seed_everything(seed: int = 42) -> None: 
     random.seed(seed) 
     np.random.seed(seed)
@@ -62,7 +63,7 @@ class Trainer:
         self.output_dir.mkdir(parents=True, exist_ok=True) 
         self.best_f1 = -1.0 
         self.history: list[dict[str, Any]] = [] 
-    
+        self.global_epoch = 0 
     """
     A single training step consists of five operations: 
         1. Forward pass: compute logits = model(x) 
@@ -141,6 +142,7 @@ class Trainer:
                 "model_state_dict": self.model.state_dict(), 
                 "val_metrics": val_metrics, 
                 "config": self.cfg,
+                "mlflow_run_id": mlflow.active_run().info.run_id if mlflow.active_run() else None 
             }, 
             self.output_dir / "best_model.pt" 
         )
@@ -164,7 +166,9 @@ class Trainer:
             'best_f1': self.best_f1, 
             'no_improve': no_improve, 
             'history': self.history, 
-            'config': self.cfg 
+            'config': self.cfg, 
+            "global_epoch": self.global_epoch, 
+            "mlflow_run_id": mlflow.active_run().info.run_id if mlflow.active_run() else None
         }
         dst = self.output_dir / f"last_checkpoint.pt"
         tmp = dst.with_suffix(".pt.tmp") 
@@ -189,6 +193,7 @@ class Trainer:
             self.best_f1 = resume_ckpt.get("best_f1", -1.0) 
             no_improve = resume_ckpt.get("no_improve", 0)
             self.history = resume_ckpt.get("history", [])
+            self.global_epoch = int(resume_ckpt.get("global_epoch", len(self.history))) 
 
             saved_stage = int(resume_ckpt.get("stage")) 
             saved_ep = int(resume_ckpt["epoch"]) 
@@ -265,6 +270,13 @@ class Trainer:
                 if no_improve >= patience: 
                     print(f"[EarlyStopping] No improvement for {patience} epochs.")
                     break
+        if mlflow.active_run() is not None:
+            mlflow.log_metric("best_val_macro_f1", self.best_f1) 
+            mlflow.log_artifact(str(self.output_dir / "resolved_config.yaml")) 
+            mlflow.log_artifact(str(self.output_dir / "history.json")) 
+            if self.cfg.get("mlflow", {}).get("log_checkpoint", False): 
+                mlflow.log_artifact(str(self.output_dir / "best_model.pt")) 
+                mlflow.log_artifact(str(self.output_dir / "last_checkpoint.pt"))
     
     def _record(
         self, 
@@ -280,6 +292,14 @@ class Trainer:
             "val_loss": val_loss, 
             **val_metrics, 
         })
+        self.global_epoch += 1 
+        if mlflow.active_run() is not None: 
+            mlflow.log_metrics({
+                "train_loss": tr_loss, 
+                "val_loss": val_loss, 
+                **val_metrics
+            }, step=self.global_epoch)
+
         auc_str = f" | roc_auc={val_metrics["roc_auc"]:.4f}" if "roc_auc" in val_metrics else ""
         print(
             f"[{tag}] train_loss={tr_loss:.4f} | val_loss={val_loss:.4f} | " 
