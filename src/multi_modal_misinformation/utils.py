@@ -17,7 +17,7 @@ def get_args():
     args.add_argument("--img-root", type=str, default=None) 
     args.add_argument("--max-train-samples", type=int, default=None) 
     args.add_argument("--max-val-samples", type=int, default=None) 
-
+    args.add_argument("--resume", type=str, default=None, help="path to checkpoint to resume training")
 
     # validation 
     args.add_argument("--checkpoint", type=str, required=True) 
@@ -29,3 +29,5 @@ def get_args():
 def shard_path(img_dir: Path, id_: str) -> Path:
     """data/images/aw/awxhir.jpg"""
     return img_dir / id_[:2] / f"{id_}.jpg"
+
+

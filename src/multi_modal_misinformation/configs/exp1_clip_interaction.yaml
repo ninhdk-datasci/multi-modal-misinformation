@@ -35,4 +35,4 @@ training:
   use_class_weights: true 
   amp: true 
   max_grad_norm: 1.0 
-  patience: 2 
+  patience: 4 

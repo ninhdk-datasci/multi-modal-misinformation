@@ -20,7 +20,7 @@ from multi_modal_misinformation.utils import get_args
 def load_config(args: argparse.Namespace) -> dict[str, Any]: 
     with open(args.config) as f: 
         cfg = yaml.safe_load(f) 
-    if args.train_manifests: 
+    if args.train_manifest: 
         cfg["data"]["train_manifest"] = args.train_manifest
     if args.val_manifest: 
         cfg["data"]["val_manifest"] = args.val_manifest 
@@ -103,8 +103,8 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / "resolved_config.yaml", "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
-
-    Trainer(model, train_loader, val_loader, criterion, cfg).fit()
+    resume_path = args.resume or (out_dir / "last_checkpoint.pt" if (out_dir / "last_checkpoint.pt").exists() else None)
+    Trainer(model, train_loader, val_loader, criterion, cfg).fit(resume_path=resume_path)
 
 
 if __name__ == "__main__":
