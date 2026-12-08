@@ -5,7 +5,7 @@ import numpy as np
 import torch 
 import torch.nn as nn
 from torch.utils.data import DataLoader 
-from tqdm import tqdm
+from tqdm.auto import tqdm
 from transformers import get_cosine_schedule_with_warmup
 from multi_modal_misinformation.evaluation.metrics import compute_metrics, format_report 
 from pathlib import Path
