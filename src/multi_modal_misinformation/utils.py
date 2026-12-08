@@ -3,13 +3,13 @@ import argparse
 
 def get_args(): 
     args = argparse.ArgumentParser()
-    args.add_argument("--raw-dir", type=str, required=True, default="data/raw" ,help="folder contain tsv files")
-    args.add_argument("--img-dir", type=str, required=True, default="data/images", help="folder to save images")
+    args.add_argument("--raw-dir", type=str, default="data/raw" ,help="folder contain tsv files")
+    args.add_argument("--img-dir", type=str, default="data/images", help="folder to save images")
     args.add_argument("--limit", type=int, default=None, help="limit number of images to download") 
-    args.add_argument("--out-dir", type=str, required=True, default="data/manifests", help="folder to save cleaned tsv files")
+    args.add_argument("--out-dir", type=str, default="data/manifests", help="folder to save cleaned tsv files")
 
     # train 
-    args.add_argument("--config", type=str, required=True) 
+    args.add_argument("--config", type=str, default=None) 
     args.add_argument("--train-manifest", type=str, default=None) 
     args.add_argument("--val-manifest", type=str, default=None) 
     args.add_argument("--batch-size", type=int, default=None) 
@@ -20,7 +20,7 @@ def get_args():
     args.add_argument("--resume", type=str, default=None, help="path to checkpoint to resume training")
 
     # validation 
-    args.add_argument("--checkpoint", type=str, required=True) 
+    args.add_argument("--checkpoint", type=str, default=None) 
     # args.add_argument("--checkpoint", type=str, required=True) 
     
     return args.parse_args()

@@ -70,5 +70,3 @@ class CLIPInteractionClassifier(nn.Module):
         return self.head(torch.cat(parts, dim=-1))
         
 
-
-
