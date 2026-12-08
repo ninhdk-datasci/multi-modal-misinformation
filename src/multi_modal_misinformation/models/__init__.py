@@ -4,7 +4,8 @@ import torch.nn as nn
 from multi_modal_misinformation.models.clip_fusion import CLIPInteractionClassifier 
 
 MODEL_REGISTRY: dict[str, type[nn.Module]] = {
-    "clip_fusion": CLIPInteractionClassifier
+    "clip_fusion": CLIPInteractionClassifier,
+    "clip_interaction": CLIPInteractionClassifier,
 }
 
 def build_model(model_cfg: dict[str, Any]) -> nn.Module: 
