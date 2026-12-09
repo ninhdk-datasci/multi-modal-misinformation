@@ -123,7 +123,7 @@ class Trainer:
             labels = batch["labels"].to(self.device, non_blocking=True) 
 
             with torch.amp.autocast("cuda", dtype=self.amp_dtype, enabled=self.use_amp): 
-                logits = self.model(pixel_values, input_ids, attention_mask) 
+                logits = self.model(pixel_values=pixel_values, input_ids=input_ids, attention_mask=attention_mask) 
                 loss = self.criterion(logits, labels)
             total_loss += loss.item() 
             all_probs.append(torch.softmax(logits.float() ,dim=-1).cpu().numpy()) 
