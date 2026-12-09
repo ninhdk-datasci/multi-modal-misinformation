@@ -24,8 +24,8 @@ training:
   batch_size: 64 
   grad_accum_steps: 2 
   num_workers: 4 
-  stage1_epochs: 50
-  stage2_epochs: 100
+  stage1_epochs: 10
+  stage2_epochs: 50
   lr_stage1: 1.0e-3 
   lr_backbone: 1.0e-5 
   lr_head: 1.0e-4
