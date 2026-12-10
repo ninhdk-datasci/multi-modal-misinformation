@@ -37,8 +37,8 @@ training:
   max_grad_norm: 1.0 
   patience: 4 
 
-mlfow: 
-  enable: true 
+mlflow: 
+  enabled: true 
   experiment_name: fakeddit-2way 
   run_name: exp1_clip_b32_interaction
   tracking_uri: sqlite:///artifacts/mlflow.db 
